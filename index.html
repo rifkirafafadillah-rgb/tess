@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexotis Criminal Code</title>
+  <style>
+    :root{
+      --pink-main:#f5b7c7;
+      --pink-soft:#fde2e8;
+      --pink-accent:#f099b0;
+      --dark:#0b0b12;
+      --card:#141420;
+      --red:#ef4444;
+      --text:#fff;
+      --muted:#e5b6c3;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto}
+    body{margin:0;background:linear-gradient(180deg,#0b0b12,#141420);color:var(--text)}
+    .app{max-width:420px;margin:auto;padding:14px}
+    .header{background:linear-gradient(135deg,var(--pink-main),var(--pink-accent));border-radius:12px;padding:14px;text-align:center;font-size:20px;font-weight:700}.acc-btn{
+  width:100%;border:0;border-radius:14px;
+  background:linear-gradient(135deg,var(--pink-main),var(--pink-accent));
+  color:#000;padding:14px;text-align:left;font-size:15px;
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:10px;
+  transition:transform .25s ease, box-shadow .25s ease;
+}
+.acc-btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(240,153,176,.4)}
+.acc-btn.open{background:linear-gradient(135deg,var(--pink-accent),#e07a97)}
+.acc-btn.open{background:linear-gradient(135deg,var(--pink-accent),#e07a97)}
+.panel{display:none;background:var(--card);border-radius:14px;padding:12px;animation:slideDown .35s ease}
+
+@keyframes slideDown{
+  from{opacity:0;transform:translateY(-8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateX(-6px)}
+  to{opacity:1;transform:translateX(0)}
+}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.row{
+  animation:fadeIn .4s ease both;
+
+display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #1f2937} .row:last-child{border-bottom:0} .code{color:#f87171;font-weight:600} .heavy{color:#dc2626;font-weight:800} .meta{font-size:13px;color:var(--muted)}
+
+.actions button{width:100%;border:0;border-radius:10px;padding:12px;margin-top:8px;background:linear-gradient(135deg,var(--pink-main),var(--pink-accent));color:white}
+.actions .reset{background:var(--red)}
+
+.summary{background:#020617;border-radius:12px;padding:14px;margin-top:14px}
+.summary h3{margin-top:0}
+.line{display:flex;justify-content:space-between;color:var(--muted)}
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header" style="display:flex;align-items:center;justify-content:center;gap:10px;color:#000;border:2px solid #000;box-shadow:none">
+    <img src="logo-glory-ix.png" alt="Glory IX" style="width:28px;height:28px;border-radius:6px" />
+    <span style="color:#000;font-weight:800">Glory IX Kepolisian</span>
+  </div>  <!-- PASAL A --><button class="acc-btn">Pasal A - Lalu Lintas <span>▾</span></button>
+
+  <div class="panel">
+    <div class="row">
+      <input type="checkbox" data-denda="10000" data-penjara="0" data-impound="1" data-pasal="A01" />
+      <div>
+        <div class="code">A01 - Tidak Memiliki SIM</div>
+        <div class="meta">$10.000 | 0 bulan | 1 hari</div>
+      </div>
+    </div>
+    <div class="row">
+      <input type="checkbox" data-denda="12000" data-penjara="0" data-impound="1" data-pasal="A02" />
+      <div>
+        <div class="code heavy">A02 - Ugal-ugalan (PASAL BERAT)</div>
+        <div class="meta">$12.000 | 0 bulan | 1 hari</div>
+      </div>
+    </div>
+  </div>  <!-- PASAL B - H (Template Kosong) --><button class="acc-btn">Pasal B - Kejahatan Umum <span>▾</span></button>
+
+  <div class="panel"></div><button class="acc-btn">Pasal C - Kekerasan <span>▾</span></button>
+
+  <div class="panel"></div><button class="acc-btn">Pasal D - Narkotika <span>▾</span></button>
+
+  <div class="panel"></div><button class="acc-btn">Pasal E - Senjata & Barang Terlarang <span>▾</span></button>
+
+  <div class="panel"></div><button class="acc-btn">Pasal F - Terorisme <span>▾</span></button>
+
+  <div class="panel"></div><button class="acc-btn">Pasal G - Finansial & Ekonomi <span>▾</span></button>
+
+  <div class="panel"></div><button class="acc-btn">Pasal H - Perilaku Tidak Wajar <span>▾</span></button>
+
+  <div class="panel"></div>  <!-- ACTIONS -->  <div class="actions">
+    <button class="reset" onclick="resetAll()">⟳ Reset</button>
+    <button onclick="copyDenda()">💲 Copy Denda</button>
+    <button onclick="copyTahanan()">📋 Copy Masa Tahanan</button>
+    <button onclick="copyImpound()">🚗 Copy Impound</button>
+  </div>  <!-- SUMMARY -->  <div class="summary">
+    <h3>Pelanggaran Dipilih</h3>
+    <div class="line"><span>Total Denda</span><span id="tdenda">$0</span></div>
+    <div class="line"><span>Total Penjara</span><span id="tpenjara">0 bulan</span></div>
+    <div class="line"><span>Total Impound</span><span id="timpound">0 hari</span></div>
+  </div>
+</div><script>
+  const checkboxes = document.querySelectorAll('input[type=checkbox]');
+  const HEAVY_GROUPS = { accident: ['A02'] };
+
+  function toast(msg){
+    const t=document.createElement('div');
+    t.textContent=msg;
+    t.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e40af;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;z-index:9999';
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(),2000);
+  }
+
+  function updateTotal(){
+    let d=0,p=0,i=0;
+    checkboxes.forEach(cb=>{
+      if(cb.checked){d+=+cb.dataset.denda;p+=+cb.dataset.penjara;i+=+cb.dataset.impound}
+    })
+    tdenda.textContent='$'+d.toLocaleString();
+    tpenjara.textContent=p+' bulan';
+    timpound.textContent=i+' hari';
+  }
+
+  checkboxes.forEach(cb=>cb.addEventListener('change',()=>{
+    const code=cb.dataset.pasal;
+    Object.values(HEAVY_GROUPS).forEach(g=>{
+      if(g.includes(code)&&cb.checked){
+        checkboxes.forEach(o=>{if(o!==cb&&g.includes(o.dataset.pasal))o.checked=false})
+      }
+    })
+    updateTotal();
+  }))
+
+  function resetAll(){checkboxes.forEach(cb=>cb.checked=false);updateTotal();toast('Reset berhasil')}
+  function copyDenda(){navigator.clipboard.writeText(tdenda.textContent);toast('Denda disalin')}
+  function copyTahanan(){navigator.clipboard.writeText(tpenjara.textContent);toast('Masa tahanan disalin')}
+  function copyImpound(){navigator.clipboard.writeText(timpound.textContent);toast('Impound disalin')}
+
+  document.querySelectorAll('.acc-btn').forEach(b=>b.onclick=()=>{b.classList.toggle('open');const p=b.nextElementSibling;p.style.display=p.style.display==='block'?'none':'block'})
+</script></body>
+</html>
